@@ -1,0 +1,27 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a"><title>Мировые новости</title><style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0}
+header{position:sticky;top:0;background:#0f172a;padding:8px 10px;border-bottom:1px solid #1e293b}
+.row{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+button{border:0;border-radius:18px;padding:8px 14px;background:#1e293b;color:#cbd5e1;white-space:nowrap;font-size:14px}
+button.on{background:#3b82f6;color:#fff}
+.card{margin:10px;padding:12px;background:#1e293b;border-radius:12px}
+.card img{width:100%;border-radius:8px;margin-bottom:8px}
+.meta{font-size:12px;color:#94a3b8;margin-bottom:6px}
+a{color:#60a5fa}#upd{font-size:11px;color:#64748b}
+</style></head><body><header>
+<div class="row" id="regions"></div><div class="row" id="cats"></div><div id="upd"></div></header>
+<main id="list"></main><script>
+const R={russia:"🇷🇺 Россия",china:"🇨🇳 Китай",usa:"🇺🇸 США"};
+const C={all:"Все",economy:"Экономика",politics:"Политика",sports:"Спорт",tv:"ТВ",tech:"Технологии",incidents:"Происшествия",world:"Конфликты",other:"Другое"};
+let reg="russia",cat="all",D={};
+function btns(el,o,get,set){el.innerHTML="";for(const k in o){const b=document.createElement("button");b.textContent=o[k];if(get()==k)b.className="on";b.onclick=()=>{set(k);render()};el.appendChild(b)}}
+function render(){btns(regions,R,()=>reg,v=>reg=v);btns(cats,C,()=>cat,v=>cat=v);
+upd.textContent="Обновлено: "+(D.updated||"загрузка...");
+list.innerHTML=(D[reg]||[]).filter(i=>cat=="all"||i.category==cat).map(i=>`<div class="card">${i.image?`<img loading=lazy src="${i.image}">`:""}
+<div class="meta">${i.source} · ${i.time?new Date(i.time).toLocaleString("ru-RU"):""} · ${C[i.category]}</div>
+<div>${i.text.replace(/</g,"&lt;")}</div><a href="${i.url}" target="_blank">Источник</a></div>`).join("")||"<p style='padding:16px'>Нет новостей</p>"}
+async function load(){D=await (await fetch("news.json?t="+Date.now())).json();render()}
+load();setInterval(load,30*60*1000);
+</script></body></html>
